@@ -39,6 +39,12 @@
 		animation: slideshow-slide-zoom 5s ease-out forwards;
 	}
 
+	@media (prefers-reduced-motion: reduce) {
+		.slideshow-slide--active .slideshow-slide__image {
+			animation: none;
+		}
+	}
+
 	@keyframes slideshow-slide-zoom {
 		from {
 			transform: scale(1.15);

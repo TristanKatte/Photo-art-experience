@@ -15,7 +15,16 @@
 	let activationCounter = $state(0);
 	let hovered = $state(false);
 	let focusWithin = $state(false);
-	let paused = $derived(hovered || focusWithin);
+	let reducedMotion = $state(false);
+	let paused = $derived(hovered || focusWithin || reducedMotion);
+
+	$effect(() => {
+		const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+		reducedMotion = media.matches;
+		const handleChange = () => (reducedMotion = media.matches);
+		media.addEventListener('change', handleChange);
+		return () => media.removeEventListener('change', handleChange);
+	});
 
 	function goTo(rawIndex: number) {
 		const newIndex = ((rawIndex % slides.length) + slides.length) % slides.length;
@@ -102,8 +111,11 @@
 	</div>
 
 	<div class="hero-slideshow__caption">
-		<p class="hero-slideshow__eyebrow">The art of making memories</p>
 		<h1 class="hero-slideshow__title">Photo &amp; Art Experience</h1>
+		<p class="hero-slideshow__tagline">
+			The art of making memories
+			<span class="hero-slideshow__place">Fine-art en fantasieportretten in Montfoort</span>
+		</p>
 	</div>
 </section>
 
@@ -196,33 +208,48 @@
 	}
 
 	.hero-slideshow__caption {
+		box-sizing: border-box;
 		background: var(--color-surface-inverted);
 		color: var(--color-text-inverted);
-		padding: 2rem 3rem;
-	}
-
-	.hero-slideshow__eyebrow {
-		margin: 0 0 0.5rem;
-		color: var(--color-accent);
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		font-size: 0.85rem;
+		padding: 2rem var(--gutter) 2.5rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.25rem 3rem;
 	}
 
 	.hero-slideshow__title {
 		margin: 0;
-		font-size: 2rem;
+		font-size: var(--text-display);
 		font-family: var(--font-heading);
 		font-weight: var(--font-heading-weight);
+		line-height: 0.95;
+		letter-spacing: -0.02em;
+	}
+
+	.hero-slideshow__tagline {
+		margin: 0 0 0.35rem;
+		font-size: var(--text-lead);
+		line-height: 1.35;
+	}
+
+	.hero-slideshow__place {
+		display: block;
+		margin-top: 0.25rem;
+		font-size: var(--text-small);
+		color: var(--color-text-inverted-muted);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-slideshow__indicator-progress--active {
+			animation: none;
+		}
 	}
 
 	@media (max-width: 640px) {
 		.hero-slideshow__stage {
 			height: 70vh;
-		}
-
-		.hero-slideshow__caption {
-			padding: 1.5rem;
 		}
 
 		.hero-slideshow__arrow {

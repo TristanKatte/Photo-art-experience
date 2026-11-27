@@ -1,20 +1,41 @@
+/*
+ * Palette is taken from how Dutch Golden Age portraits were made and hung:
+ * verdaccio (the green-grey underpainting), lead white, and Vermeer's lapis.
+ */
 :root {
 	color-scheme: light;
-	--color-bg: #ffffff;
-	--color-text: #161616;
-	--color-border: #e2e2e2;
+	--color-bg: #e7e6e0;
+	--color-text: #1f2620;
+	--color-text-muted: #545c55;
+	--color-border: #c9c9bf;
+	--color-accent: #2a4896;
+	--color-accent-hover: #1e3778;
+	--color-on-accent: #f2f1ec;
 
-	--color-surface-inverted: #232323;
-	--color-text-inverted: #f5f5f5;
+	/* The gallery wall: always dark, in both themes. */
+	--color-surface-inverted: #1f2620;
+	--color-text-inverted: #e7e6e0;
+	--color-text-inverted-muted: #a5ada4;
+	--color-border-inverted: #3a443b;
+	--color-accent-inverted: #a9bceb;
+	--color-mat: #e7e6e0;
 
-	--color-accent: #c48f56;
-	--color-accent-hover: #bc8a53;
-	--color-accent-on-light: #8a6135;
-
-	--font-heading: 'Montserrat', sans-serif;
-	--font-heading-weight: 700;
-	--font-body: 'Montserrat', sans-serif;
+	--font-heading: 'Gloock', Georgia, serif;
+	--font-heading-weight: 400;
+	--font-body: 'Hanken Grotesk', system-ui, sans-serif;
 	--font-body-weight: 400;
+
+	/* Type scale (rem): 0.875 / 1.0625 / 1.3125 / 2 / 3 / display */
+	--text-small: 0.875rem;
+	--text-body: 1.0625rem;
+	--text-lead: 1.3125rem;
+	--text-h3: 1.5rem;
+	--text-h2: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+	--text-display: clamp(2.5rem, 1.2rem + 5.6vw, 6rem);
+
+	--page-max: 80rem;
+	--gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+	--section-space: clamp(4.5rem, 3rem + 6vw, 9rem);
 
 	--header-height: 4.5rem;
 }
@@ -22,17 +43,25 @@
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
 		color-scheme: dark;
-		--color-bg: #121212;
-		--color-text: #ededed;
-		--color-border: #333333;
+		--color-bg: #171c18;
+		--color-text: #e2e1da;
+		--color-text-muted: #a0a79f;
+		--color-border: #343d35;
+		--color-accent: #a9bceb;
+		--color-accent-hover: #c5d3f3;
+		--color-on-accent: #171c18;
 	}
 }
 
 :root[data-theme='dark'] {
 	color-scheme: dark;
-	--color-bg: #121212;
-	--color-text: #ededed;
-	--color-border: #333333;
+	--color-bg: #171c18;
+	--color-text: #e2e1da;
+	--color-text-muted: #a0a79f;
+	--color-border: #343d35;
+	--color-accent: #a9bceb;
+	--color-accent-hover: #c5d3f3;
+	--color-on-accent: #171c18;
 }
 
 :root[data-theme='light'] {
@@ -50,4 +79,28 @@ body {
 	color: var(--color-text);
 	font-family: var(--font-body);
 	font-weight: var(--font-body-weight);
+	font-size: var(--text-body);
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Pages without a full-bleed hero start below the fixed header. */
+.page {
+	padding-top: var(--header-height);
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
 }

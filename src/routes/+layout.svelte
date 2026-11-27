@@ -1,7 +1,8 @@
 <script lang="ts">
 	import '$lib/styles/styles.css';
-	import '@fontsource/montserrat/400.css';
-	import '@fontsource/montserrat/700.css';
+	import '@fontsource/gloock/400.css';
+	import '@fontsource/hanken-grotesk/400.css';
+	import '@fontsource/hanken-grotesk/500.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import Header from '$lib/components/organisms/Header.svelte';
 	import Footer from '$lib/components/organisms/Footer.svelte';

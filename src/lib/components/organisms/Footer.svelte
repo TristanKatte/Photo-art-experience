@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Icon from '$lib/components/atoms/Icon.svelte';
 
-	// TODO: swap in the real Facebook/Instagram URLs once they're available.
 	const year = new Date().getFullYear();
 
 	function scrollToTop() {
@@ -12,7 +11,7 @@
 <footer class="site-footer">
 	<div class="site-footer__social">
 		<a
-			href="https://www.facebook.com"
+			href="https://www.facebook.com/andrea.photo.art.experience/"
 			target="_blank"
 			rel="noreferrer"
 			class="site-footer__social-link"
@@ -20,9 +19,8 @@
 			<Icon name="facebook" size="1.1rem" />
 			<span>Facebook</span>
 		</a>
-		<span class="site-footer__divider" aria-hidden="true">&bull;</span>
 		<a
-			href="https://www.instagram.com"
+			href="https://www.instagram.com/andrea.photo.art.portrait/"
 			target="_blank"
 			rel="noreferrer"
 			class="site-footer__social-link"
@@ -71,10 +69,6 @@
 
 	.site-footer__social-link:hover {
 		color: var(--color-accent);
-	}
-
-	.site-footer__divider {
-		color: var(--color-border);
 	}
 
 	.site-footer__bottom {

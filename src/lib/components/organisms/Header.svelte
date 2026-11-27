@@ -138,8 +138,7 @@
 		text-decoration: none;
 		font-family: var(--font-heading);
 		font-weight: var(--font-heading-weight);
-		font-size: 1.1rem;
-		letter-spacing: 0.02em;
+		font-size: 1.3125rem;
 		white-space: nowrap;
 	}
 
@@ -170,9 +169,7 @@
 		border: none;
 		color: inherit;
 		font: inherit;
-		font-size: 0.85rem;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
+		font-size: 0.9375rem;
 		cursor: pointer;
 		padding: 0.35rem 0;
 	}

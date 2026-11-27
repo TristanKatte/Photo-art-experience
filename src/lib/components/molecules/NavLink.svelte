@@ -37,9 +37,7 @@
 	}
 
 	.nav-link--bar {
-		font-size: 0.85rem;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
+		font-size: 0.9375rem;
 		padding-bottom: 0.35rem;
 		border-bottom: 2px solid transparent;
 	}

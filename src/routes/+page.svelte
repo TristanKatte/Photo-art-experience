@@ -2,4 +2,14 @@
 	import HeroSlideshow from '$lib/components/organisms/HeroSlideshow.svelte';
 </script>
 
-<HeroSlideshow />
+<svelte:head>
+	<title>Photo &amp; Art Experience | Fine-art en fantasieportretten in Montfoort</title>
+	<meta
+		name="description"
+		content="Andrea van den Haselkamp maakt fine-art-, fantasie- en painterly portretten in het licht van de oude meesters, voor volwassenen en kinderen."
+	/>
+</svelte:head>
+
+<main>
+	<HeroSlideshow />
+</main>
