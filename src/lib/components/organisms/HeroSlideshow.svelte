@@ -1,15 +1,21 @@
 <script lang="ts">
 	import SlideshowSlide from '$lib/components/molecules/SlideshowSlide.svelte';
+	import type { Slide } from '$lib/types';
 
 	const SLIDE_DURATION_MS = 5000;
 
-	const slides = [
+	// Shown until the slideshow gallery in WordPress has photos, or when WordPress can't be reached.
+	const PLACEHOLDER_SLIDES: Slide[] = [
 		{ src: '/images/hero/placeholder-1.svg', alt: 'Placeholder photo 1' },
 		{ src: '/images/hero/placeholder-2.svg', alt: 'Placeholder photo 2' },
 		{ src: '/images/hero/placeholder-3.svg', alt: 'Placeholder photo 3' },
 		{ src: '/images/hero/placeholder-4.svg', alt: 'Placeholder photo 4' },
 		{ src: '/images/hero/placeholder-5.svg', alt: 'Placeholder photo 5' }
 	];
+
+	let { slides: wordpressSlides = [] }: { slides?: Slide[] } = $props();
+
+	let slides = $derived(wordpressSlides.length > 0 ? wordpressSlides : PLACEHOLDER_SLIDES);
 
 	let currentIndex = $state(0);
 	let activationCounter = $state(0);
@@ -68,8 +74,8 @@
 	onfocusout={handleFocusOut}
 >
 	<div class="hero-slideshow__stage">
-		{#each slides as slide, i (slide.src)}
-			<SlideshowSlide src={slide.src} alt={slide.alt} active={i === currentIndex} />
+		{#each slides as slide, i (`${i}-${slide.src}`)}
+			<SlideshowSlide {...slide} active={i === currentIndex} first={i === 0} />
 		{/each}
 
 		<button
@@ -90,7 +96,7 @@
 		</button>
 
 		<div class="hero-slideshow__indicators">
-			{#each slides as slide, i (slide.src)}
+			{#each slides as slide, i (`${i}-${slide.src}`)}
 				<button
 					type="button"
 					class="hero-slideshow__indicator"

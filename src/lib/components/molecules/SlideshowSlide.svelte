@@ -2,16 +2,33 @@
 	let {
 		src,
 		alt,
-		active
+		srcset,
+		width,
+		height,
+		active,
+		first = false
 	}: {
 		src: string;
 		alt: string;
+		srcset?: string;
+		width?: number;
+		height?: number;
 		active: boolean;
+		first?: boolean;
 	} = $props();
 </script>
 
 <div class="slideshow-slide" class:slideshow-slide--active={active} aria-hidden={!active}>
-	<img {src} {alt} class="slideshow-slide__image" />
+	<img
+		{src}
+		{srcset}
+		sizes={srcset ? '100vw' : undefined}
+		{alt}
+		{width}
+		{height}
+		fetchpriority={first ? 'high' : 'auto'}
+		class="slideshow-slide__image"
+	/>
 </div>
 
 <style>
