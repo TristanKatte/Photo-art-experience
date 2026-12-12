@@ -3,8 +3,8 @@
 	import Icon from '$lib/components/atoms/Icon.svelte';
 	import NavLink from '$lib/components/molecules/NavLink.svelte';
 	import ThemeToggle from '$lib/components/atoms/ThemeToggle.svelte';
+	import SignatureLogo from '$lib/components/atoms/SignatureLogo.svelte';
 
-	// TODO: swap the typographic wordmark below for the real logo asset once it's ready.
 	const portfolioLinks = [
 		{ href: '/portfolio/fantasie', label: 'Fantasie' },
 		{ href: '/portfolio/painterly-portret', label: 'Painterly portret' },
@@ -52,7 +52,13 @@
 
 <header class="site-header">
 	<div class="site-header__bar">
-		<a href="/" class="site-header__logo" onclick={closeMenus}>Photo &amp; Art Experience</a>
+		<a href="/" class="site-header__logo" onclick={closeMenus}>
+			<span class="site-header__logo-text">Photo &amp; Art Experience</span>
+			<!-- The home page intro flies its signature onto this element. -->
+			<span class="site-header__logo-mark" data-signature-target>
+				<SignatureLogo />
+			</span>
+		</a>
 
 		<button
 			type="button"
@@ -136,10 +142,36 @@
 	.site-header__logo {
 		color: inherit;
 		text-decoration: none;
-		font-family: var(--font-heading);
-		font-weight: var(--font-heading-weight);
-		font-size: 1.3125rem;
+	}
+
+	.site-header__logo-mark {
+		display: block;
+		width: 10.5rem;
+	}
+
+	.site-header__logo-text {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
 		white-space: nowrap;
+	}
+
+	/* While the home page intro is on screen it reveals the header and hands its logo over
+	   (see SignatureIntro). Keyboard focus always brings the header back. */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html:has(.signature-intro)) .site-header:not(:focus-within) {
+			opacity: var(--intro-header-reveal, 0);
+		}
+
+		:global(html[data-intro-header-hidden]) .site-header:not(:focus-within) {
+			pointer-events: none;
+		}
+
+		:global(html:has(.signature-intro)) .site-header:not(:focus-within) .site-header__logo-mark {
+			opacity: var(--intro-brand-reveal, 0);
+		}
 	}
 
 	.site-header__menu-toggle {
@@ -195,6 +227,10 @@
 	@media (max-width: 860px) {
 		.site-header__menu-toggle {
 			display: block;
+		}
+
+		.site-header__logo-mark {
+			width: 8.5rem;
 		}
 
 		.site-header__nav {
