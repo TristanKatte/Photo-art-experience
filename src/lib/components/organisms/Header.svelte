@@ -1,34 +1,46 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
 	import { page } from '$app/state';
+	import { tick } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import Icon from '$lib/components/atoms/Icon.svelte';
 	import NavLink from '$lib/components/molecules/NavLink.svelte';
 	import ThemeToggle from '$lib/components/atoms/ThemeToggle.svelte';
+	import SignatureLogo from '$lib/components/atoms/SignatureLogo.svelte';
+	import { portfolioLinks, socialLinks, contact } from '$lib/site';
 
-	// TODO: swap the typographic wordmark below for the real logo asset once it's ready.
-	const portfolioLinks = [
-		{ href: '/portfolio/fantasie', label: 'Fantasie' },
-		{ href: '/portfolio/painterly-portret', label: 'Painterly portret' },
-		{ href: '/portfolio/kinderen', label: 'Kinderen' },
-		{ href: '/portfolio/locatie-en-urbex', label: 'Locatie en Urbex' },
-		{ href: '/editing', label: 'Voor & na' }
-	];
+	const mainLinks = [
+		{ href: '/booking', label: 'Boek een fotoshoot' },
+		{ href: '/about', label: 'Over Andrea' },
+		{ href: '/contact', label: 'Contact' }
+	] as const;
 
-	let mobileOpen = $state(false);
+	let panelOpen = $state(false);
 	let portfolioOpen = $state(false);
 	let dropdownEl: HTMLDivElement | undefined;
+	let panelToggleEl: HTMLButtonElement | undefined;
+	let panelCloseEl: HTMLButtonElement | undefined = $state();
+
+	let portfolioActive = $derived(portfolioLinks.some((link) => page.url.pathname === link.href));
+
+	const current = (href: Pathname) => (page.url.pathname === resolve(href) ? 'page' : undefined);
 
 	function closeMenus() {
-		mobileOpen = false;
 		portfolioOpen = false;
+		if (panelOpen) closePanel();
 	}
 
-	function toggleMobile() {
-		mobileOpen = !mobileOpen;
+	async function openPanel() {
+		panelOpen = true;
 		portfolioOpen = false;
+		await tick();
+		panelCloseEl?.focus();
 	}
 
-	function togglePortfolio() {
-		portfolioOpen = !portfolioOpen;
+	function closePanel() {
+		panelOpen = false;
+		panelToggleEl?.focus();
 	}
 
 	function handleDocumentClick(event: MouseEvent) {
@@ -41,10 +53,10 @@
 		if (event.key === 'Escape') closeMenus();
 	}
 
-	$effect(() => {
-		// close any open menu whenever the route changes
-		page.url.pathname;
-		closeMenus();
+	// close any open menu whenever the route changes
+	afterNavigate(() => {
+		portfolioOpen = false;
+		panelOpen = false;
 	});
 </script>
 
@@ -52,44 +64,53 @@
 
 <header class="site-header">
 	<div class="site-header__bar">
-		<a href="/" class="site-header__logo" onclick={closeMenus}>Photo &amp; Art Experience</a>
+		<div class="site-header__start">
+			<button
+				type="button"
+				class="site-header__panel-toggle"
+				aria-expanded={panelOpen}
+				aria-controls="side-panel"
+				aria-label="Open menu"
+				bind:this={panelToggleEl}
+				onclick={openPanel}
+			>
+				<Icon name="menu" size="1.1rem" />
+			</button>
 
-		<button
-			type="button"
-			class="site-header__menu-toggle"
-			aria-expanded={mobileOpen}
-			aria-controls="primary-nav"
-			aria-label={mobileOpen ? 'Sluit menu' : 'Open menu'}
-			onclick={toggleMobile}
-		>
-			<Icon name={mobileOpen ? 'close' : 'menu'} size="1.3rem" />
-		</button>
+			<a href={resolve('/')} class="site-header__logo" onclick={closeMenus}>
+				<span class="visually-hidden">Photo &amp; Art Experience</span>
+				<!-- The home page intro flies its signature onto this element. -->
+				<span class="site-header__logo-mark" data-signature-target>
+					<SignatureLogo />
+				</span>
+			</a>
+		</div>
 
-		<nav
-			id="primary-nav"
-			class="site-header__nav"
-			class:site-header__nav--open={mobileOpen}
-			aria-label="Primary"
-		>
-			<NavLink href="/" onclick={closeMenus}>Home</NavLink>
+		<nav class="site-header__nav" aria-label="Primary">
+			<NavLink href={resolve('/')}>Home</NavLink>
 
-			<div class="site-header__dropdown" bind:this={dropdownEl}>
+			<div
+				class="site-header__dropdown"
+				bind:this={dropdownEl}
+				role="presentation"
+				onmouseenter={() => (portfolioOpen = true)}
+				onmouseleave={() => (portfolioOpen = false)}
+			>
 				<button
 					type="button"
 					class="site-header__dropdown-toggle"
 					aria-haspopup="true"
 					aria-expanded={portfolioOpen}
-					onclick={togglePortfolio}
+					onclick={() => (portfolioOpen = !portfolioOpen)}
 				>
-					Portfolio
-					<Icon name="chevron-down" size="0.9rem" />
+					<span class="highlight" class:highlight--on={portfolioActive}>Portfolio</span>
 				</button>
 
 				{#if portfolioOpen}
-					<ul class="site-header__dropdown-menu" role="menu">
+					<ul class="site-header__dropdown-menu">
 						{#each portfolioLinks as link (link.href)}
-							<li role="none">
-								<NavLink href={link.href} variant="menu" onclick={closeMenus}>
+							<li>
+								<NavLink href={resolve(link.href)} variant="menu" onclick={closeMenus}>
 									{link.label}
 								</NavLink>
 							</li>
@@ -98,63 +119,144 @@
 				{/if}
 			</div>
 
-			<NavLink href="/booking" onclick={closeMenus}>Boek een fotoshoot</NavLink>
-			<NavLink href="/about" onclick={closeMenus}>Over Andrea</NavLink>
-			<NavLink href="/contact" onclick={closeMenus}>Contact</NavLink>
-
-			<ThemeToggle />
+			{#each mainLinks as link (link.href)}
+				<NavLink href={resolve(link.href)}>{link.label}</NavLink>
+			{/each}
 		</nav>
 	</div>
 </header>
+
+<!-- Side panel, opened by the hamburger: the full menu on small screens, extras on large. -->
+<div
+	class="side-panel__scrim"
+	class:side-panel__scrim--open={panelOpen}
+	role="presentation"
+	onclick={closePanel}
+></div>
+<div
+	id="side-panel"
+	class="side-panel"
+	class:side-panel--open={panelOpen}
+	role="dialog"
+	aria-modal="true"
+	aria-label="Menu"
+	inert={!panelOpen}
+>
+	<div class="side-panel__head">
+		<button
+			type="button"
+			class="side-panel__close"
+			aria-label="Sluit menu"
+			bind:this={panelCloseEl}
+			onclick={closePanel}
+		>
+			<Icon name="close" size="1.1rem" />
+		</button>
+		<ThemeToggle />
+	</div>
+
+	<nav class="side-panel__nav" aria-label="Menu">
+		<a href={resolve('/')} class="side-panel__link" aria-current={current('/')}>Home</a>
+		<p class="side-panel__group">Portfolio</p>
+		{#each portfolioLinks as link (link.href)}
+			<a
+				href={resolve(link.href)}
+				class="side-panel__link side-panel__link--sub"
+				aria-current={current(link.href)}>{link.label}</a
+			>
+		{/each}
+		{#each mainLinks as link (link.href)}
+			<a href={resolve(link.href)} class="side-panel__link" aria-current={current(link.href)}
+				>{link.label}</a
+			>
+		{/each}
+	</nav>
+
+	<div class="side-panel__foot">
+		<a href="mailto:{contact.email}">{contact.email}</a>
+		<p>{contact.place}</p>
+		<ul class="side-panel__social">
+			{#each socialLinks as link (link.href)}
+				<li><a href={link.href} target="_blank" rel="external noreferrer">{link.label}</a></li>
+			{/each}
+		</ul>
+	</div>
+</div>
 
 <style>
 	.site-header {
 		position: fixed;
 		inset: 0 0 auto 0;
 		z-index: 100;
-		/* no static rgba fallback here: the underlying color itself changes with
-		   the light/dark toggle, so a single hardcoded fallback can't be correct
-		   for both themes. color-mix() is supported by all current browsers. */
-		background: color-mix(in srgb, var(--color-bg) 80%, transparent);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
+		background: var(--color-bg);
 		color: var(--color-text);
-		border-bottom: 1px solid var(--color-border);
+		transition:
+			background-color 0.4s var(--ease),
+			color 0.4s var(--ease);
 	}
 
 	.site-header__bar {
+		box-sizing: border-box;
 		height: var(--header-height);
-		max-width: 1440px;
-		margin: 0 auto;
-		padding: 0 1.5rem;
+		padding: 0 clamp(1rem, 0.5rem + 1.5vw, 2.5rem);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1.5rem;
 	}
 
-	.site-header__logo {
-		color: inherit;
-		text-decoration: none;
-		font-family: var(--font-heading);
-		font-weight: var(--font-heading-weight);
-		font-size: 1.3125rem;
-		white-space: nowrap;
+	.site-header__start {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
 	}
 
-	.site-header__menu-toggle {
-		display: none;
+	.site-header__panel-toggle,
+	.side-panel__close {
+		display: inline-flex;
 		background: transparent;
 		border: none;
 		color: inherit;
 		cursor: pointer;
 		padding: 0.25rem;
+		transition: color 0.25s var(--ease);
+	}
+
+	.site-header__panel-toggle:hover,
+	.side-panel__close:hover {
+		color: var(--color-accent);
+	}
+
+	.site-header__logo {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.site-header__logo-mark {
+		display: block;
+		width: 9rem;
+	}
+
+	/* While the home page intro is on screen it reveals the header and hands its logo over
+	   (see SignatureIntro). Keyboard focus always brings the header back. */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html:has(.signature-intro)) .site-header:not(:focus-within) {
+			opacity: var(--intro-header-reveal, 0);
+		}
+
+		:global(html[data-intro-header-hidden]) .site-header:not(:focus-within) {
+			pointer-events: none;
+		}
+
+		:global(html:has(.signature-intro)) .site-header:not(:focus-within) .site-header__logo-mark {
+			opacity: var(--intro-brand-reveal, 0);
+		}
 	}
 
 	.site-header__nav {
 		display: flex;
 		align-items: center;
-		gap: 2rem;
+		gap: 1.5rem;
 	}
 
 	.site-header__dropdown {
@@ -162,75 +264,173 @@
 	}
 
 	.site-header__dropdown-toggle {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
 		background: transparent;
 		border: none;
 		color: inherit;
 		font: inherit;
-		font-size: 0.9375rem;
+		font-size: var(--text-nav);
+		font-weight: 500;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
 		cursor: pointer;
 		padding: 0.35rem 0;
+		transition: color 0.25s var(--ease);
 	}
 
-	.site-header__dropdown-toggle:hover {
+	.site-header__dropdown-toggle:hover,
+	.site-header__dropdown-toggle[aria-expanded='true'] {
 		color: var(--color-accent);
 	}
 
+	/* Boxed dropdown with hairline rules between items. The top padding bridges the hover gap. */
 	.site-header__dropdown-menu {
 		position: absolute;
-		top: calc(100% + 0.75rem);
-		left: 0;
+		top: 100%;
+		right: -1rem;
 		min-width: 12rem;
-		margin: 0;
-		padding: 0.5rem 0;
+		margin: 0.6rem 0 0;
+		padding: 0;
 		list-style: none;
 		background: var(--color-bg);
 		border: 1px solid var(--color-border);
-		border-radius: 0.25rem;
-		box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.3);
+		animation: dropdown-in 0.25s var(--ease);
+	}
+
+	.site-header__dropdown-menu::before {
+		content: '';
+		position: absolute;
+		inset: -0.7rem 0 100% 0;
+	}
+
+	.site-header__dropdown-menu li + li {
+		border-top: 1px solid var(--color-border);
+	}
+
+	@keyframes dropdown-in {
+		from {
+			opacity: 0;
+			transform: translateY(-0.35rem);
+		}
+	}
+
+	/* Side panel */
+	.side-panel__scrim {
+		position: fixed;
+		inset: 0;
+		z-index: 110;
+		background: rgb(10 10 9 / 0.6);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.4s var(--ease);
+	}
+
+	.side-panel__scrim--open {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.side-panel {
+		position: fixed;
+		inset: 0 auto 0 0;
+		z-index: 120;
+		box-sizing: border-box;
+		width: min(22rem, 100vw);
+		display: flex;
+		flex-direction: column;
+		gap: 2.5rem;
+		padding: 1.25rem clamp(1.25rem, 1rem + 1vw, 2.5rem) 2rem;
+		overflow-y: auto;
+		background: var(--color-bg);
+		color: var(--color-text);
+		border-right: 1px solid var(--color-border);
+		transform: translateX(-100%);
+		visibility: hidden;
+		transition:
+			transform 0.5s var(--ease),
+			visibility 0s linear 0.5s;
+	}
+
+	.side-panel--open {
+		transform: none;
+		visibility: visible;
+		transition: transform 0.5s var(--ease);
+	}
+
+	.side-panel__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: calc(var(--header-height) - 1.25rem);
+	}
+
+	.side-panel__nav {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.side-panel__link {
+		padding: 0.55rem 0;
+		color: inherit;
+		text-decoration: none;
+		font-family: var(--font-heading);
+		font-weight: 700;
+		font-size: 1.25rem;
+		transition: color 0.25s var(--ease);
+	}
+
+	.side-panel__link--sub {
+		padding: 0.3rem 0 0.3rem 1rem;
+		font-family: var(--font-body);
+		font-weight: 500;
+		font-size: var(--text-small);
+		color: var(--color-text-muted);
+	}
+
+	.side-panel__link:hover,
+	.side-panel__link[aria-current='page'] {
+		color: var(--color-accent);
+	}
+
+	.side-panel__group {
+		margin: 0.55rem 0 0.2rem;
+		font-family: var(--font-heading);
+		font-weight: 700;
+		font-size: 1.25rem;
+	}
+
+	.side-panel__foot {
+		margin-top: auto;
+		font-size: var(--text-small);
+		color: var(--color-text-muted);
+	}
+
+	.side-panel__foot p {
+		margin: 0.25rem 0 1rem;
+	}
+
+	.side-panel__foot a {
+		color: inherit;
+	}
+
+	.side-panel__foot a:hover {
+		color: var(--color-accent);
+	}
+
+	.side-panel__social {
+		display: flex;
+		gap: 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 
 	@media (max-width: 860px) {
-		.site-header__menu-toggle {
-			display: block;
-		}
-
 		.site-header__nav {
 			display: none;
-			position: fixed;
-			/* .site-header's backdrop-filter makes it the containing block for this
-			   fixed descendant, so top/height are sized off the header's own box
-			   (top: 100% = its bottom edge) rather than the viewport. */
-			top: 100%;
-			left: 0;
-			right: 0;
-			height: calc(100vh - var(--header-height));
-			box-sizing: border-box;
-			flex-direction: column;
-			align-items: stretch;
-			gap: 0;
-			padding: 1rem 1.5rem 2rem;
-			background: var(--color-bg);
-			overflow-y: auto;
 		}
 
-		.site-header__nav--open {
-			display: flex;
-		}
-
-		.site-header__dropdown-menu {
-			position: static;
-			border: none;
-			box-shadow: none;
-			background: transparent;
-			padding-left: 1rem;
-		}
-
-		.site-header__nav :global(.nav-link--bar) {
-			padding: 0.75rem 0;
-			border-bottom: 1px solid var(--color-border);
+		.site-header__logo-mark {
+			width: 7.5rem;
 		}
 	}
 </style>
