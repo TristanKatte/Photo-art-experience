@@ -1,15 +1,48 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import Icon from '$lib/components/atoms/Icon.svelte';
 	import SlideshowSlide from '$lib/components/molecules/SlideshowSlide.svelte';
 
-	const SLIDE_DURATION_MS = 5000;
+	const SLIDE_DURATION_MS = 6000;
 
+	// Placeholder images and copy: swap in real photos and Andrea's own wording.
 	const slides = [
-		{ src: '/images/hero/placeholder-1.svg', alt: 'Placeholder photo 1' },
-		{ src: '/images/hero/placeholder-2.svg', alt: 'Placeholder photo 2' },
-		{ src: '/images/hero/placeholder-3.svg', alt: 'Placeholder photo 3' },
-		{ src: '/images/hero/placeholder-4.svg', alt: 'Placeholder photo 4' },
-		{ src: '/images/hero/placeholder-5.svg', alt: 'Placeholder photo 5' }
-	];
+		{
+			src: '/images/hero/placeholder-1.svg',
+			alt: 'Placeholder photo 1',
+			category: 'Fantasie',
+			title: 'Een sprookje waarin jij de hoofdrol speelt',
+			href: '/portfolio/fantasie'
+		},
+		{
+			src: '/images/hero/placeholder-2.svg',
+			alt: 'Placeholder photo 2',
+			category: 'Painterly portret',
+			title: 'Geschilderd licht, zoals de oude meesters',
+			href: '/portfolio/painterly-portret'
+		},
+		{
+			src: '/images/hero/placeholder-3.svg',
+			alt: 'Placeholder photo 3',
+			category: 'Kinderen',
+			title: 'Een portret om later te koesteren',
+			href: '/portfolio/kinderen'
+		},
+		{
+			src: '/images/hero/placeholder-4.svg',
+			alt: 'Placeholder photo 4',
+			category: 'Locatie en Urbex',
+			title: 'Verhalen tussen vergane muren',
+			href: '/portfolio/locatie-en-urbex'
+		},
+		{
+			src: '/images/hero/placeholder-5.svg',
+			alt: 'Placeholder photo 5',
+			category: 'Voor & na',
+			title: 'Van foto naar kunstwerk',
+			href: '/editing'
+		}
+	] as const;
 
 	let currentIndex = $state(0);
 	let activationCounter = $state(0);
@@ -17,6 +50,7 @@
 	let focusWithin = $state(false);
 	let reducedMotion = $state(false);
 	let paused = $derived(hovered || focusWithin || reducedMotion);
+	let current = $derived(slides[currentIndex]);
 
 	$effect(() => {
 		const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -31,14 +65,6 @@
 		if (newIndex === currentIndex) return;
 		currentIndex = newIndex;
 		activationCounter += 1;
-	}
-
-	function next() {
-		goTo(currentIndex + 1);
-	}
-
-	function prev() {
-		goTo(currentIndex - 1);
 	}
 
 	function handleFocusOut(event: FocusEvent) {
@@ -60,200 +86,250 @@
 </script>
 
 <section
-	class="hero-slideshow"
-	aria-label="Hero slideshow"
+	class="hero"
+	aria-roledescription="carousel"
+	aria-label="Uitgelicht werk"
+	style:--slide-duration="{SLIDE_DURATION_MS}ms"
 	onmouseenter={() => (hovered = true)}
 	onmouseleave={() => (hovered = false)}
 	onfocusin={() => (focusWithin = true)}
 	onfocusout={handleFocusOut}
 >
-	<div class="hero-slideshow__stage">
+	<h1 class="visually-hidden">Photo &amp; Art Experience: fine-art portretten in Montfoort</h1>
+
+	<div class="hero__frame">
 		{#each slides as slide, i (slide.src)}
 			<SlideshowSlide src={slide.src} alt={slide.alt} active={i === currentIndex} />
 		{/each}
 
-		<button
-			type="button"
-			class="hero-slideshow__arrow hero-slideshow__arrow--prev"
-			onclick={prev}
-			aria-label="Previous slide"
-		>
-			‹
-		</button>
-		<button
-			type="button"
-			class="hero-slideshow__arrow hero-slideshow__arrow--next"
-			onclick={next}
-			aria-label="Next slide"
-		>
-			›
-		</button>
+		{#key currentIndex}
+			<div class="hero__caption">
+				<p class="hero__category">{current.category}</p>
+				<h2 class="hero__title">{current.title}</h2>
+				<a href={resolve(current.href)} class="text-link hero__more">
+					Bekijk meer <Icon name="chevron-right" size="0.8rem" />
+				</a>
+			</div>
+		{/key}
 
-		<div class="hero-slideshow__indicators">
-			{#each slides as slide, i (slide.src)}
-				<button
-					type="button"
-					class="hero-slideshow__indicator"
-					class:hero-slideshow__indicator--active={i === currentIndex}
-					onclick={() => goTo(i)}
-					aria-label={`Go to slide ${i + 1}`}
-				>
-					<span class="hero-slideshow__indicator-number">{String(i + 1).padStart(2, '0')}</span>
-					{#key activationCounter}
-						<span
-							class="hero-slideshow__indicator-progress"
-							class:hero-slideshow__indicator-progress--active={i === currentIndex}
-						></span>
-					{/key}
-				</button>
-			{/each}
+		<div class="hero__arrows">
+			<button type="button" onclick={() => goTo(currentIndex - 1)} aria-label="Vorige foto">
+				<Icon name="chevron-left" size="1.3rem" />
+			</button>
+			<button type="button" onclick={() => goTo(currentIndex + 1)} aria-label="Volgende foto">
+				<Icon name="chevron-right" size="1.3rem" />
+			</button>
 		</div>
 	</div>
 
-	<div class="hero-slideshow__caption">
-		<h1 class="hero-slideshow__title">Photo &amp; Art Experience</h1>
-		<p class="hero-slideshow__tagline">
-			The art of making memories
-			<span class="hero-slideshow__place">Fine-art en fantasieportretten in Montfoort</span>
-		</p>
+	<div class="hero__pager">
+		{#each slides as slide, i (slide.src)}
+			<button
+				type="button"
+				class="hero__page"
+				class:hero__page--active={i === currentIndex}
+				aria-current={i === currentIndex ? 'true' : undefined}
+				onclick={() => goTo(i)}
+				aria-label={`Ga naar foto ${i + 1}: ${slide.category}`}
+			>
+				{String(i + 1).padStart(2, '0')}
+			</button>
+			{#if i === currentIndex}
+				{#key activationCounter}
+					<span class="hero__progress" class:hero__progress--paused={paused} aria-hidden="true"
+					></span>
+				{/key}
+			{/if}
+		{/each}
 	</div>
 </section>
 
 <style>
-	.hero-slideshow {
+	.hero {
+		box-sizing: border-box;
+		height: 100svh;
+		min-height: 32rem;
+		padding: var(--header-height) var(--rail) 0;
 		display: flex;
 		flex-direction: column;
 	}
 
-	.hero-slideshow__stage {
+	.hero__frame {
 		position: relative;
-		width: 100%;
-		height: 90vh;
-		min-height: 480px;
+		flex: 1;
 		overflow: hidden;
 		background: var(--color-surface-inverted);
-	}
-
-	.hero-slideshow__arrow {
-		position: absolute;
-		top: 50%;
-		transform: translateY(-50%);
-		z-index: 3;
-		background: transparent;
-		border: none;
 		color: var(--color-text-inverted);
-		font-size: 3rem;
-		line-height: 1;
-		padding: 0.5rem 1rem;
-		cursor: pointer;
 	}
 
-	.hero-slideshow__arrow--prev {
-		left: 0.5rem;
-	}
-
-	.hero-slideshow__arrow--next {
-		right: 0.5rem;
-	}
-
-	.hero-slideshow__indicators {
+	/* Shade the lower part of the photo so the caption stays readable on any image. */
+	.hero__frame::after {
+		content: '';
 		position: absolute;
+		inset: 45% 0 0 0;
+		z-index: 2;
+		background: linear-gradient(to bottom, transparent, rgb(20 20 19 / 0.7));
+		pointer-events: none;
+	}
+
+	.hero__caption {
+		position: absolute;
+		z-index: 3;
+		left: clamp(1.5rem, 30%, 30rem);
 		right: 1.5rem;
-		bottom: 1.5rem;
-		z-index: 3;
-		display: flex;
-		gap: 1rem;
+		bottom: clamp(1.75rem, 1rem + 3vh, 3.5rem);
+		max-width: 30rem;
 	}
 
-	.hero-slideshow__indicator {
+	.hero__caption > * {
+		animation: caption-in 0.9s var(--ease) both;
+	}
+
+	.hero__title {
+		animation-delay: 0.1s;
+	}
+
+	.hero__more {
+		animation-delay: 0.2s;
+	}
+
+	@keyframes caption-in {
+		from {
+			opacity: 0;
+			transform: translateY(1.25rem);
+		}
+	}
+
+	/* "— Category": a short copper rule before the label. */
+	.hero__category {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin: 0 0 0.75rem;
+		font-size: var(--text-small);
+		font-weight: 500;
+	}
+
+	.hero__category::before {
+		content: '';
+		width: 1.25rem;
+		height: 1px;
+		background: var(--color-accent-inverted);
+	}
+
+	.hero__title {
+		margin: 0 0 1.25rem;
+		font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+		line-height: 1.15;
+	}
+
+	.hero__more {
+		color: var(--color-accent-inverted);
+	}
+
+	.hero__arrows {
+		position: absolute;
+		z-index: 3;
+		right: clamp(1rem, 0.5rem + 1.5vw, 2rem);
+		bottom: clamp(1.75rem, 1rem + 3vh, 3.5rem);
+		display: flex;
+		gap: 0.25rem;
+	}
+
+	.hero__arrows button {
+		display: inline-flex;
+		padding: 0.35rem;
 		background: transparent;
 		border: none;
-		color: rgba(245, 245, 245, 0.6); /* fallback for browsers without color-mix() */
-		color: color-mix(in srgb, var(--color-text-inverted) 60%, transparent);
-		font-size: 0.85rem;
-		letter-spacing: 0.05em;
+		color: inherit;
 		cursor: pointer;
+		transition: color 0.25s var(--ease);
+	}
+
+	.hero__arrows button:hover {
+		color: var(--color-accent-inverted);
+	}
+
+	/* 01  02 ——— 03  04: the line after the active number fills as the slide runs. */
+	.hero__pager {
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		gap: 0.35rem;
-		padding: 0;
+		justify-content: flex-end;
+		gap: 1.25rem;
+		height: 3.5rem;
+		padding-right: clamp(1rem, 0.5rem + 1.5vw, 2rem);
 	}
 
-	.hero-slideshow__indicator--active {
-		color: var(--color-text-inverted);
+	.hero__page {
+		padding: 0.25rem 0;
+		background: transparent;
+		border: none;
+		color: var(--color-text);
+		font: inherit;
+		font-size: var(--text-micro);
+		font-weight: 600;
+		cursor: pointer;
+		transition: color 0.25s var(--ease);
 	}
 
-	.hero-slideshow__indicator-progress {
-		display: block;
-		width: 2rem;
-		height: 2px;
-		background: rgba(245, 245, 245, 0.3); /* fallback for browsers without color-mix() */
-		background: color-mix(in srgb, var(--color-text-inverted) 30%, transparent);
+	.hero__page:hover,
+	.hero__page--active {
+		color: var(--color-accent);
 	}
 
-	.hero-slideshow__indicator-progress--active {
-		background: var(--color-text-inverted);
-		animation: hero-slideshow-progress 5000ms linear forwards;
+	.hero__progress {
+		position: relative;
+		width: 2.5rem;
+		height: 1px;
+		background: var(--color-border);
+	}
+
+	.hero__progress::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--color-text);
 		transform-origin: left;
+		animation: progress var(--slide-duration) linear forwards;
 	}
 
-	@keyframes hero-slideshow-progress {
+	.hero__progress--paused::after {
+		animation-play-state: paused;
+	}
+
+	@keyframes progress {
 		from {
 			transform: scaleX(0);
-		}
-		to {
-			transform: scaleX(1);
-		}
-	}
-
-	.hero-slideshow__caption {
-		box-sizing: border-box;
-		background: var(--color-surface-inverted);
-		color: var(--color-text-inverted);
-		padding: 2rem var(--gutter) 2.5rem;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 1.25rem 3rem;
-	}
-
-	.hero-slideshow__title {
-		margin: 0;
-		font-size: var(--text-display);
-		font-family: var(--font-heading);
-		font-weight: var(--font-heading-weight);
-		line-height: 0.95;
-		letter-spacing: -0.02em;
-	}
-
-	.hero-slideshow__tagline {
-		margin: 0 0 0.35rem;
-		font-size: var(--text-lead);
-		line-height: 1.35;
-	}
-
-	.hero-slideshow__place {
-		display: block;
-		margin-top: 0.25rem;
-		font-size: var(--text-small);
-		color: var(--color-text-inverted-muted);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.hero-slideshow__indicator-progress--active {
-			animation: none;
 		}
 	}
 
 	@media (max-width: 640px) {
-		.hero-slideshow__stage {
-			height: 70vh;
+		.hero {
+			height: 85svh;
 		}
 
-		.hero-slideshow__arrow {
-			font-size: 2rem;
+		.hero__caption {
+			left: 1.5rem;
+		}
+
+		.hero__caption {
+			left: 1.5rem;
+		}
+
+		.hero__pager {
+			justify-content: center;
+			padding-right: 0;
+		}
+
+		.hero__arrows {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero__progress::after {
+			animation: none;
+			transform: scaleX(1);
 		}
 	}
 </style>

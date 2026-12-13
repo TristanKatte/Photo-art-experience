@@ -1,6 +1,8 @@
 <script lang="ts">
 	const STORAGE_KEY = 'theme';
 
+	let { vertical = false }: { vertical?: boolean } = $props();
+
 	let isDark = $state(false);
 
 	function resolveIsDark(): boolean {
@@ -19,8 +21,14 @@
 				isDark = media.matches;
 			}
 		}
+		// Keep every toggle on the page in step (the rail and the side panel both have one).
+		const observer = new MutationObserver(() => (isDark = resolveIsDark()));
+		observer.observe(document.documentElement, { attributeFilter: ['data-theme'] });
 		media.addEventListener('change', handleChange);
-		return () => media.removeEventListener('change', handleChange);
+		return () => {
+			media.removeEventListener('change', handleChange);
+			observer.disconnect();
+		};
 	});
 
 	function toggle() {
@@ -31,60 +39,77 @@
 	}
 </script>
 
+<!-- The label names the theme the button switches to, as on the reference design. -->
 <button
 	type="button"
 	class="theme-toggle"
+	class:theme-toggle--vertical={vertical}
+	class:theme-toggle--dark={isDark}
 	onclick={toggle}
-	aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+	aria-label={isDark ? 'Schakel naar licht thema' : 'Schakel naar donker thema'}
 	aria-pressed={isDark}
 >
-	<span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">☀️</span>
-	<span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">🌙</span>
+	<span class="theme-toggle__knob" aria-hidden="true"></span>
+	<span class="theme-toggle__label" aria-hidden="true">{isDark ? 'Light' : 'Dark'}</span>
 </button>
 
 <style>
 	.theme-toggle {
-		width: 2.25rem;
-		height: 2.25rem;
-		border-radius: 50%;
-		border: 1px solid currentColor;
-		background: transparent;
-		color: inherit;
-		font-size: 1rem;
-		cursor: pointer;
+		--track: 5rem;
+		position: relative;
 		display: inline-flex;
 		align-items: center;
-		justify-content: center;
+		box-sizing: border-box;
+		width: var(--track);
+		height: 2.25rem;
+		padding: 0 0.25rem;
+		border: 1px solid var(--color-border);
+		border-radius: 999px;
+		background: var(--color-bg-raised);
+		color: var(--color-text);
+		font: inherit;
+		font-size: var(--text-micro);
+		font-weight: 600;
+		cursor: pointer;
 		flex-shrink: 0;
+		transition:
+			background-color 0.4s var(--ease),
+			border-color 0.4s var(--ease);
 	}
 
-	.theme-toggle__icon {
-		display: none;
+	.theme-toggle:hover {
+		border-color: var(--color-accent);
 	}
 
-	.theme-toggle__icon--moon {
-		display: block;
+	.theme-toggle__knob {
+		position: absolute;
+		top: 0.2rem;
+		left: 0.2rem;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 50%;
+		background: var(--color-text);
+		transition: transform 0.4s var(--ease);
 	}
 
-	:global(html:not([data-theme='light'])) .theme-toggle__icon--sun {
-		display: none;
+	.theme-toggle--dark .theme-toggle__knob {
+		transform: translateX(calc(var(--track) - 2.25rem));
 	}
 
-	@media (prefers-color-scheme: dark) {
-		:global(html:not([data-theme='light'])) .theme-toggle__icon--sun {
-			display: block;
-		}
-
-		:global(html:not([data-theme='light'])) .theme-toggle__icon--moon {
-			display: none;
-		}
+	.theme-toggle__label {
+		position: relative;
+		margin-left: auto;
+		padding-right: 0.35rem;
 	}
 
-	:global(html[data-theme='dark']) .theme-toggle__icon--sun {
-		display: block;
+	.theme-toggle--dark .theme-toggle__label {
+		margin-left: 0;
+		margin-right: auto;
+		padding: 0 0 0 0.35rem;
 	}
 
-	:global(html[data-theme='dark']) .theme-toggle__icon--moon {
-		display: none;
+	/* Upright on the side rail; reads bottom to top. */
+	.theme-toggle--vertical {
+		transform: rotate(-90deg);
 	}
 </style>
