@@ -2,47 +2,53 @@
 	import { resolve } from '$app/paths';
 	import Icon from '$lib/components/atoms/Icon.svelte';
 	import SlideshowSlide from '$lib/components/molecules/SlideshowSlide.svelte';
+	import type { Slide } from '$lib/types';
 
 	const SLIDE_DURATION_MS = 6000;
 
-	// Placeholder images and copy: swap in real photos and Andrea's own wording.
-	const slides = [
+	// Captions are paired with the photos by position: the first photo in the WordPress
+	// gallery gets the first caption, and so on. Photos past the last caption show none.
+	// Placeholder copy: swap in Andrea's own wording.
+	const CAPTIONS = [
 		{
-			src: '/images/hero/placeholder-1.svg',
-			alt: 'Placeholder photo 1',
 			category: 'Fantasie',
 			title: 'Een sprookje waarin jij de hoofdrol speelt',
 			href: '/portfolio/fantasie'
 		},
 		{
-			src: '/images/hero/placeholder-2.svg',
-			alt: 'Placeholder photo 2',
 			category: 'Painterly portret',
 			title: 'Geschilderd licht, zoals de oude meesters',
 			href: '/portfolio/painterly-portret'
 		},
 		{
-			src: '/images/hero/placeholder-3.svg',
-			alt: 'Placeholder photo 3',
 			category: 'Kinderen',
 			title: 'Een portret om later te koesteren',
 			href: '/portfolio/kinderen'
 		},
 		{
-			src: '/images/hero/placeholder-4.svg',
-			alt: 'Placeholder photo 4',
 			category: 'Locatie en Urbex',
 			title: 'Verhalen tussen vergane muren',
 			href: '/portfolio/locatie-en-urbex'
 		},
 		{
-			src: '/images/hero/placeholder-5.svg',
-			alt: 'Placeholder photo 5',
 			category: 'Voor & na',
 			title: 'Van foto naar kunstwerk',
 			href: '/editing'
 		}
 	] as const;
+
+	// Shown until the slideshow gallery in WordPress has photos, or when WordPress can't be reached.
+	const PLACEHOLDER_SLIDES: Slide[] = [
+		{ src: '/images/hero/placeholder-1.svg', alt: 'Placeholder photo 1' },
+		{ src: '/images/hero/placeholder-2.svg', alt: 'Placeholder photo 2' },
+		{ src: '/images/hero/placeholder-3.svg', alt: 'Placeholder photo 3' },
+		{ src: '/images/hero/placeholder-4.svg', alt: 'Placeholder photo 4' },
+		{ src: '/images/hero/placeholder-5.svg', alt: 'Placeholder photo 5' }
+	];
+
+	let { slides: wordpressSlides = [] }: { slides?: Slide[] } = $props();
+
+	let slides = $derived(wordpressSlides.length > 0 ? wordpressSlides : PLACEHOLDER_SLIDES);
 
 	let currentIndex = $state(0);
 	let activationCounter = $state(0);
@@ -50,7 +56,7 @@
 	let focusWithin = $state(false);
 	let reducedMotion = $state(false);
 	let paused = $derived(hovered || focusWithin || reducedMotion);
-	let current = $derived(slides[currentIndex]);
+	let caption = $derived(CAPTIONS[currentIndex]);
 
 	$effect(() => {
 		const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -98,18 +104,20 @@
 	<h1 class="visually-hidden">Photo &amp; Art Experience: fine-art portretten in Montfoort</h1>
 
 	<div class="hero__frame">
-		{#each slides as slide, i (slide.src)}
-			<SlideshowSlide src={slide.src} alt={slide.alt} active={i === currentIndex} />
+		{#each slides as slide, i (`${i}-${slide.src}`)}
+			<SlideshowSlide {...slide} active={i === currentIndex} first={i === 0} />
 		{/each}
 
 		{#key currentIndex}
-			<div class="hero__caption">
-				<p class="hero__category">{current.category}</p>
-				<h2 class="hero__title">{current.title}</h2>
-				<a href={resolve(current.href)} class="text-link hero__more">
-					Bekijk meer <Icon name="chevron-right" size="0.8rem" />
-				</a>
-			</div>
+			{#if caption}
+				<div class="hero__caption">
+					<p class="hero__category">{caption.category}</p>
+					<h2 class="hero__title">{caption.title}</h2>
+					<a href={resolve(caption.href)} class="text-link hero__more">
+						Bekijk meer <Icon name="chevron-right" size="0.8rem" />
+					</a>
+				</div>
+			{/if}
 		{/key}
 
 		<div class="hero__arrows">
@@ -123,14 +131,16 @@
 	</div>
 
 	<div class="hero__pager">
-		{#each slides as slide, i (slide.src)}
+		{#each slides as slide, i (`${i}-${slide.src}`)}
 			<button
 				type="button"
 				class="hero__page"
 				class:hero__page--active={i === currentIndex}
 				aria-current={i === currentIndex ? 'true' : undefined}
 				onclick={() => goTo(i)}
-				aria-label={`Ga naar foto ${i + 1}: ${slide.category}`}
+				aria-label={CAPTIONS[i]
+					? `Ga naar foto ${i + 1}: ${CAPTIONS[i].category}`
+					: `Ga naar foto ${i + 1}`}
 			>
 				{String(i + 1).padStart(2, '0')}
 			</button>

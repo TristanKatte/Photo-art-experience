@@ -1,6 +1,8 @@
 <script lang="ts">
 	import HeroSlideshow from '$lib/components/organisms/HeroSlideshow.svelte';
 	import SignatureIntro from '$lib/components/organisms/SignatureIntro.svelte';
+
+	let { data } = $props();
 </script>
 
 <svelte:head>
@@ -13,5 +15,5 @@
 
 <main>
 	<SignatureIntro />
-	<HeroSlideshow />
+	<HeroSlideshow slides={data.slides} />
 </main>
