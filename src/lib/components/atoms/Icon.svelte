@@ -1,5 +1,16 @@
 <script lang="ts">
-	type IconName = 'chevron-down' | 'facebook' | 'instagram' | 'arrow-up' | 'menu' | 'close';
+	type IconName =
+		| 'chevron-down'
+		| 'chevron-left'
+		| 'chevron-right'
+		| 'facebook'
+		| 'instagram'
+		| 'arrow-up'
+		| 'menu'
+		| 'close'
+		| 'phone'
+		| 'mail'
+		| 'map-pin';
 
 	let { name, size = '1em' }: { name: IconName; size?: string } = $props();
 </script>
@@ -19,6 +30,19 @@
 >
 	{#if name === 'chevron-down'}
 		<polyline points="6 9 12 15 18 9" />
+	{:else if name === 'chevron-left'}
+		<polyline points="15 6 9 12 15 18" />
+	{:else if name === 'chevron-right'}
+		<polyline points="9 6 15 12 9 18" />
+	{:else if name === 'phone'}
+		<rect x="7" y="2" width="10" height="20" rx="2" />
+		<line x1="11" y1="18" x2="13" y2="18" />
+	{:else if name === 'mail'}
+		<rect x="3" y="5" width="18" height="14" rx="1" />
+		<polyline points="3 6 12 13 21 6" />
+	{:else if name === 'map-pin'}
+		<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" />
+		<circle cx="12" cy="10" r="2.5" />
 	{:else if name === 'menu'}
 		<line x1="3" y1="6" x2="21" y2="6" />
 		<line x1="3" y1="12" x2="21" y2="12" />
